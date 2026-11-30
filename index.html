@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prep Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Prep Lab</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta charset="utf-8">
+<style>
+:root{--ink:#1d2433;--muted:#667085;--line:#e3e7ee;--bg:#f5f7fa;--brand:#1F3864;--accent:#2E7D32;--warn:#B54708;--err:#B42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;color:var(--ink);background:var(--bg)}
+header{background:var(--brand);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;height:54px;position:sticky;top:0;z-index:5}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px}
+nav{display:flex;gap:4px;flex:1}
+nav button{background:transparent;border:0;color:#cfd8ea;font-size:15px;padding:16px 14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:#fff;font-weight:600}
+#who{font-size:13px;color:#cfd8ea;text-align:right}
+main{max-width:1180px;margin:0 auto;padding:18px}
+h2{margin:0 0 12px;font-size:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.chip b{margin-left:6px;color:var(--muted);font-weight:600}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chip.on b{color:#cfd8ea}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #c9d0dc;border-radius:7px;padding:8px 10px;background:#fff;width:100%}
+input:disabled,select:disabled,textarea:disabled{background:#f1f3f7;color:#475467}
+textarea{min-height:74px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+button.btn{font:inherit;border-radius:8px;border:1px solid #c9d0dc;background:#fff;padding:9px 16px;cursor:pointer}
+button.btn:hover{background:#f1f4f9}
+button.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.btn.primary:hover{background:#17294d}
+button.btn.good{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn.danger{color:var(--err);border-color:#f0b8b3}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#fafbfd;cursor:pointer;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f6f9ff}
+td.id{white-space:nowrap;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.s-In{background:#e6f4ea;color:#1e6b34}.s-Discharged{background:#fff4e0;color:#9a5b00}.s-Archived{background:#e8eefc;color:#1f3b8a}.s-Disposed{background:#f3e8f6;color:#6b2a80}
+.next{color:var(--warn);font-size:13px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.grid .wide{grid-column:1/-1}
+.overlay{position:fixed;inset:0;background:rgba(16,24,40,.5);z-index:20;overflow:auto;padding:30px 12px}
+.overlay .box{background:#fff;border-radius:12px;max-width:900px;margin:0 auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.overlay .box.small{max-width:520px}
+.box>.head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.box>.body{padding:16px 20px}
+.box>.foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;border-radius:0 0 12px 12px}
+details{border:1px solid var(--line);border-radius:9px;margin-bottom:10px}
+summary{padding:10px 14px;cursor:pointer;font-weight:600;background:#fafbfd;border-radius:9px}
+details[open]>summary{border-bottom:1px solid var(--line);border-radius:9px 9px 0 0}
+details>.grid{padding:14px}
+.kv{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 2px;color:var(--muted);font-size:14px}.kv b{color:var(--ink)}
+.checks{display:flex;gap:8px 16px;flex-wrap:wrap}.checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:14px}.checks input{width:auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1d2433;color:#fff;padding:11px 18px;border-radius:9px;z-index:40;display:none;max-width:90vw}
+#toast.err{background:var(--err)}
+.err{color:var(--err);font-size:14px;margin-top:8px}
+.note{background:#fff8e6;border:1px solid #f3dca1;border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0}
+.emu td.f{width:34%;color:var(--muted)}
+.gallery{display:flex;gap:10px;flex-wrap:wrap}
+.fig{width:110px;margin:0;cursor:pointer}
+.gt{width:110px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.fig figcaption{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+td.ph{width:60px;padding:6px 8px}
+.th{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.ph-empty{background:#f1f3f7;color:var(--muted);text-align:center;line-height:44px;font-size:12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.qchip{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid #c9d0dc;background:#fff;border-radius:10px;padding:6px 12px 6px 6px;cursor:pointer;font:inherit;max-width:100%}
+.qchip:hover{background:#f6f9ff}.qchip.on{border-color:var(--brand);background:#eef3fc;box-shadow:0 0 0 2px #cfdcf5}
+.qchip .qt{font-size:14px;line-height:1.25;max-width:230px}.qchip .qt div{font-size:12px;color:var(--muted)}
+.qchip img,.qchip .qph{width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none}.qchip .qph{background:#f1f3f7}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;margin-left:6px;background:#fde7e7;color:#8a1f1f}
+.tag.paid{background:#e8eefc;color:#1f3b8a}
+.s-Active{background:#e6f4ea;color:#1e6b34}.s-Former{background:#eceff3;color:#475467}.s-Unlisted{background:#fff4e0;color:#9a5b00}
+@media(max-width:640px){header{height:auto;flex-wrap:wrap;padding:8px 12px}nav button{padding:10px}main{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Prep Lab</div><nav id="tabs"></nav><div id="who"></div></header>
+<main id="main"><p class="muted">Loading…</p></main>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+<script>
+// ---------------------------------------------------------------- helpers
+var S = { boot: null, specimens: [], filter: 'In Lab', q: '', limit: 150, sort: { key: 'Specimen_ID', dir: 1 }, view: 'specimens', recent: [], photoCounts: {}, thumbs: {}, thumbsAsked: {}, onlyPhotos: false };
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+function el(tag, attrs) {
+  var n = document.createElement(tag); attrs = attrs || {};
+  Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v !== null && v !== undefined) n.setAttribute(k, v);
+  });
+  for (var i = 2; i < arguments.length; i++) {
+    [].concat(arguments[i]).forEach(function (c) { if (c === null || c === undefined || c === false) return; n.append(c instanceof Node ? c : document.createTextNode(String(c))); });
+  }
+  return n;
+}
+function call(fn) {
+  var args = [].slice.call(arguments, 1);
+  if (window.PREPLAB_CALL) return window.PREPLAB_CALL(fn, args);   // installable web app supplies its own transport
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    r[fn].apply(r, args);
+  });
+}
+function errMsg(e) { return String((e && e.message) || e).replace(/^Error: /, ''); }
+var toastTimer;
+function toast(msg, isErr) {
+  var t = $('#toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.display = 'none'; }, isErr ? 6000 : 2600);
+}
+function isAdmin() { return S.boot.user.role === 'Admin'; }
+function statusPill(s) { return el('span', { class: 'pill s-' + String(s).split(' ')[0], text: s }); }
+function field(label, input) { return el('div', {}, el('label', { text: label }), input); }
+function select(options, value, attrs) {
+  var s = el('select', attrs || {});
+  options.forEach(function (o) { s.append(el('option', { value: o, text: o === '' ? '' : o, selected: o === value })); });
+  return s;
+}
+
+// Overlays. alert/confirm/prompt are blocked inside Apps Script pages, so we draw our own.
+function overlay(small) {
+  var box = el('div', { class: 'box' + (small ? ' small' : '') });
+  var ov = el('div', { class: 'overlay' }, box);
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function close() { ov.remove(); document.removeEventListener('keydown', onKey); if (ov.onclose) ov.onclose(); }
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(ov);
+  return { ov: ov, box: box, close: close };
+}
+// ask({title, body:Node, buttons:[{label,value,primary,validate}]}) -> Promise(value|null)
+function ask(o) {
+  return new Promise(function (resolve) {
+    var ov = overlay(true), msg = el('div', { class: 'err' }), done = false;
+    function fin(v) { if (done) return; done = true; ov.close(); resolve(v); }
+    ov.ov.onclose = function () { if (!done) { done = true; resolve(null); } };
+    var foot = el('div', { class: 'foot' });
+    o.buttons.forEach(function (b) {
+      foot.append(el('button', { class: 'btn' + (b.primary ? ' primary' : ''), text: b.label, onclick: function () {
+        var bad = b.validate ? b.validate() : null;
+        if (bad) { msg.textContent = bad; return; }
+        fin(b.value);
+      } }));
+    });
+    ov.box.append(el('div', { class: 'head' }, el('h2', { text: o.title, style: 'margin:0' })), el('div', { class: 'body' }, o.body, msg), foot);
+  });
+}
+function copyText(text) {
+  function fallback() {
+    var a = el('textarea', { style: 'position:fixed;left:-1000px' }); a.value = text; document.body.append(a); a.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+
+function specLabel(x) {
+  var nums = [x.Field_Number, x.Other_Number].filter(Boolean).join(' / ');
+  return x.Description + (nums ? ' [' + nums + ']' : '') + ' (' + x.Specimen_ID + ')';
+}
+// ---------------------------------------------------------------- photos
+// Photos are shrunk in the browser (about 1400 px for viewing, 170 px for the thumbnail) before upload.
+function prepareImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      function draw(max, q) {
+        var sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', q);
+      }
+      var main = draw(1400, 0.82); if (main.length > 3300000) main = draw(1000, 0.7);
+      var thumb = draw(170, 0.62); if (thumb.length > 38000) thumb = draw(130, 0.5);
+      URL.revokeObjectURL(url);
+      resolve({ main: main.split(',')[1], thumb: thumb });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(file.name + ' could not be read as a photo.')); };
+    img.src = url;
+  });
+}
+function photoPicker(hint) {
+  var input = el('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none' });
+  var info = el('span', { class: 'muted', text: hint || '' });
+  var btn = el('button', { class: 'btn', type: 'button', text: 'Add photos', onclick: function () { input.click(); } });
+  input.addEventListener('change', function () { var n = input.files ? input.files.length : 0; info.textContent = n ? n + ' photo' + (n === 1 ? '' : 's') + ' selected' : (hint || ''); });
+  return { node: el('div', { class: 'row' }, btn, input, info),
+           input: input,
+           files: function () { return [].slice.call(input.files || []); },
+           clear: function () { try { input.value = ''; } catch (e) {} info.textContent = hint || ''; } };
+}
+async function uploadPhotos(files, ctx) {
+  var ok = 0, failed = [];
+  for (var i = 0; i < files.length; i++) {
+    toast('Uploading photo ' + (i + 1) + ' of ' + files.length + '…');
+    try {
+      var img = await prepareImage(files[i]);
+      var r = await call('apiAddPhoto', { specimenId: ctx.specimenId || '', sessionId: ctx.sessionId || '', stage: ctx.stage, fileName: files[i].name, main: img.main, thumb: img.thumb });
+      ok++;
+      var sid = ctx.specimenId;
+      if (sid) { S.photoCounts[sid] = (S.photoCounts[sid] || 0) + 1; if (S.photoCounts[sid] === 1) S.thumbs[sid] = r.photo.Thumb; }
+    } catch (e) { failed.push(errMsg(e)); }
+  }
+  return { ok: ok, failed: failed };
+}
+function photoSummary(r) {
+  if (r.failed.length) return r.ok + ' photo' + (r.ok === 1 ? '' : 's') + ' added, ' + r.failed.length + ' failed: ' + r.failed[0];
+  return r.ok + ' photo' + (r.ok === 1 ? '' : 's') + ' added';
+}
+function openPhoto(p, onChange) {
+  var ov = overlay(false), holder = el('div', { class: 'muted', text: 'Loading photo…', style: 'text-align:center;padding:30px' });
+  var foot = el('div', { class: 'foot' });
+  if (isAdmin()) foot.append(el('button', { class: 'btn danger', text: 'Delete photo', onclick: function () {
+    ask({ title: 'Delete this photo?', body: el('p', { text: 'It is removed from the specimen and moved to the Drive trash.' }), buttons: [{ label: 'Cancel', value: null }, { label: 'Delete', value: 'ok', primary: true }] })
+      .then(function (v) { if (v) call('apiDeletePhoto', p.Photo_ID).then(function () { toast('Photo deleted'); ov.close(); if (onChange) onChange(); }).catch(function (e) { toast(errMsg(e), true); }); });
+  } }));
+  foot.append(el('span', { style: 'flex:1' }), el('button', { class: 'btn', text: 'Close', onclick: ov.close }));
+  ov.box.append(el('div', { class: 'head' }, el('div', {}, el('h2', { text: p.Specimen_ID || 'Photo', style: 'margin:0 0 2px' }), el('div', { class: 'muted', text: p.Stage + ' · ' + p.Uploaded_On + (p.Uploaded_By ? ' · ' + p.Uploaded_By : '') }))), el('div', { class: 'body' }, holder), foot);
+  call('apiPhotoData', p.Photo_ID).then(function (r) { var img = el('img', { src: r.dataUri, alt: 'specimen photo', style: 'max-width:100%;max-height:72vh;display:block;margin:0 auto' }); holder.replaceChildren(img); holder.style.padding = '0'; })
+    .catch(function (e) { holder.textContent = errMsg(e); });
+}
+function photoSection(sp) {
+  var id = sp.Specimen_ID, strip = el('div', { class: 'gallery' }, el('span', { class: 'muted', text: 'Loading…' }));
+  var summary = el('summary', { text: 'Photos' }), body = el('div', { style: 'padding:14px' }, strip);
+  function draw(list) {
+    summary.textContent = 'Photos (' + list.length + ')';
+    S.photoCounts[id] = list.length;
+    if (list.length) S.thumbs[id] = list[0].Thumb; else delete S.thumbs[id];
+    strip.replaceChildren.apply(strip, list.length ? list.map(function (p) {
+      return el('figure', { class: 'fig', onclick: function () { openPhoto(p, refresh); } }, el('img', { class: 'gt', src: p.Thumb, alt: 'photo' }),
+        el('figcaption', { text: p.Stage + ' · ' + p.Uploaded_On + (p.Uploaded_By ? ' · ' + p.Uploaded_By : '') }));
+    }) : [el('span', { class: 'muted', text: 'No photos yet.' })]);
+    if (S.view === 'specimens') { var h = $('#tablehold'); if (h) drawTable(h); }
+  }
+  function refresh() { return call('apiPhotos', id).then(draw).catch(function (e) { strip.textContent = errMsg(e); }); }
+  if (isAdmin()) {
+    var pk = photoPicker('');
+    pk.input.addEventListener('change', function () {
+      var fs = pk.files(); if (!fs.length) return;
+      uploadPhotos(fs, { specimenId: id, stage: 'Added' }).then(function (r) { pk.clear(); toast(photoSummary(r), r.failed.length > 0); refresh(); });
+    });
+    body.append(el('div', { style: 'margin-top:12px' }, pk.node));
+  }
+  refresh();
+  return el('details', { open: true }, summary, body);
+}
+function loadThumbs() {
+  var need = $$('td.ph[data-id]').map(function (td) { return td.getAttribute('data-id'); }).filter(function (id) { return S.photoCounts[id] && !S.thumbs[id] && !S.thumbsAsked[id]; });
+  need.forEach(function (id) { S.thumbsAsked[id] = true; });
+  for (var i = 0; i < need.length; i += 60) (function (chunk) {
+    call('apiThumbs', chunk).then(function (map) {
+      Object.keys(map).forEach(function (id) { S.thumbs[id] = map[id]; });
+      $$('td.ph[data-id]').forEach(function (td) { var id = td.getAttribute('data-id'); if (S.thumbs[id]) td.replaceChildren(el('img', { class: 'th', src: S.thumbs[id], alt: '' })); });
+    }).catch(function () { chunk.forEach(function (id) { delete S.thumbsAsked[id]; }); });
+  })(need.slice(i, i + 60));
+}
+function photoCell(id) {
+  var td = el('td', { class: 'ph', 'data-id': id });
+  if (S.photoCounts[id]) td.append(S.thumbs[id] ? el('img', { class: 'th', src: S.thumbs[id], alt: '' }) : el('div', { class: 'th ph-empty', text: '…' }));
+  return td;
+}
+
+// ---------------------------------------------------------------- start
+function start() {
+  call('apiBootstrap').then(function (b) {
+    S.boot = b; S.specimens = b.specimens; S.photoCounts = b.photos || {};
+    S.view = isAdmin() ? 'specimens' : 'hours';
+    if (!isAdmin()) S.filter = 'In Lab';
+    $('#who').textContent = (b.user.name || b.user.email) + ' · ' + b.user.role;
+    render();
+  }).catch(function (e) { $('#main').replaceChildren(el('div', { class: 'card' }, el('b', { text: 'Could not load the app.' }), el('p', { class: 'err', text: errMsg(e) }))); });
+}
+function render() {
+  var tabs = [['specimens', 'Specimens'], ['hours', 'Log hours']];
+  if (isAdmin()) { tabs.push(['admit', 'Admit a specimen']); tabs.push(['people', 'People']); }
+  $('#tabs').replaceChildren.apply($('#tabs'), tabs.map(function (t) {
+    return el('button', { class: S.view === t[0] ? 'on' : '', text: t[1], onclick: function () { S.view = t[0]; render(); } });
+  }));
+  var m = $('#main'); m.replaceChildren();
+  if (S.view === 'specimens') viewSpecimens(m); else if (S.view === 'hours') viewHours(m); else if (S.view === 'people') viewPeople(m); else viewAdmit(m);
+}
+
+// ---------------------------------------------------------------- specimens list
+function upsert(slim) {
+  var i = S.specimens.findIndex(function (x) { return x.Specimen_ID === slim.Specimen_ID; });
+  if (i >= 0) S.specimens[i] = slim; else S.specimens.push(slim);
+}
+function viewSpecimens(m) {
+  var statuses = isAdmin() ? S.boot.statuses : ['In Lab', 'Discharged'];
+  var counts = {}; statuses.forEach(function (s) { counts[s] = 0; });
+  S.specimens.forEach(function (x) { if (counts[x.Status] !== undefined) counts[x.Status]++; });
+  var chips = el('div', { class: 'chips' });
+  statuses.concat(isAdmin() ? ['All'] : []).forEach(function (s) {
+    var n = s === 'All' ? S.specimens.length : counts[s];
+    chips.append(el('button', { class: 'chip' + (S.filter === s ? ' on' : ''), onclick: function () { S.filter = s; S.limit = 150; render(); } }, s, el('b', { text: n })));
+  });
+  var search = el('input', { type: 'search', placeholder: 'Search description, field #, UWGM #, site…', value: S.q, style: 'max-width:420px' });
+  var holder = el('div', { id: 'tablehold' });
+  var only = el('label', { style: 'display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);white-space:nowrap' }, el('input', { type: 'checkbox', style: 'width:auto', checked: S.onlyPhotos, onchange: function (e) { S.onlyPhotos = e.target.checked; S.limit = 150; drawTable(holder); } }), 'With photos only');
+  var timer; search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.q = search.value; S.limit = 150; drawTable(holder); }, 150); });
+  m.append(el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:12px' }, el('h2', { text: 'Specimens', style: 'margin:0' }), el('div', { class: 'row' }, search, only)), chips, holder);
+  drawTable(holder);
+}
+function drawTable(holder) {
+  var toks = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  var rows = S.specimens.filter(function (x) {
+    if (S.filter !== 'All' && x.Status !== S.filter) return false;
+    if (S.onlyPhotos && !S.photoCounts[x.Specimen_ID]) return false;
+    return toks.every(function (t) { return x.q.indexOf(t) >= 0; });
+  });
+  var k = S.sort.key, d = S.sort.dir;
+  rows.sort(function (a, b) {
+    var x = a[k], y = b[k];
+    if (k === 'Total_Prep_Hours') return ((Number(x) || 0) - (Number(y) || 0)) * d;
+    return String(x).localeCompare(String(y), undefined, { numeric: true }) * d;
+  });
+  var cols = [['__photo', 'Photo'], ['Specimen_ID', 'ID'], ['Description', 'Description'], ['Field_Number', 'Field #'], ['Other_Number', 'Other / PL #'], ['UWGM_Number', 'UWGM #'], ['Site_Name', 'Site'], ['Total_Prep_Hours', 'Hours'], ['Status', 'Status']];
+  var head = el('tr'); cols.forEach(function (c) {
+    if (c[0] === '__photo') { head.append(el('th', { text: c[1], style: 'cursor:default' })); return; }
+    head.append(el('th', { text: c[1] + (S.sort.key === c[0] ? (S.sort.dir > 0 ? ' ▲' : ' ▼') : ''), onclick: function () { S.sort = { key: c[0], dir: S.sort.key === c[0] ? -S.sort.dir : 1 }; drawTable(holder); } }));
+  });
+  var body = el('tbody');
+  rows.slice(0, S.limit).forEach(function (x) {
+    body.append(el('tr', { onclick: function () { openSpecimen(x.Specimen_ID); } },
+      photoCell(x.Specimen_ID),
+      el('td', { class: 'id', text: x.Specimen_ID }),
+      el('td', {}, x.Description, x.Next_Action ? el('div', { class: 'next', text: x.Next_Action }) : null),
+      el('td', { text: x.Field_Number }), el('td', { text: x.Other_Number }), el('td', { text: x.UWGM_Number }), el('td', { text: x.Site_Name }),
+      el('td', { text: x.Total_Prep_Hours === '' ? '' : Number(x.Total_Prep_Hours).toFixed(1) }),
+      el('td', {}, statusPill(x.Status))));
+  });
+  var more = rows.length > S.limit ? el('div', { style: 'padding:12px' }, el('button', { class: 'btn', text: 'Show more (' + (rows.length - S.limit) + ' left)', onclick: function () { S.limit += 200; drawTable(holder); } })) : null;
+  holder.replaceChildren(el('div', { class: 'tablewrap' }, el('table', {}, el('thead', {}, head), body), rows.length ? null : el('p', { class: 'muted', style: 'padding:14px', text: 'No specimens match.' })), more,
+    el('p', { class: 'muted', text: rows.length + ' specimen' + (rows.length === 1 ? '' : 's') }));
+  loadThumbs();
+}
+
+// ---------------------------------------------------------------- specimen detail
+function openSpecimen(id) {
+  var ov = overlay(false);
+  ov.box.append(el('div', { class: 'body', text: 'Loading…' }));
+  call('apiGetSpecimen', id).then(function (r) { renderSpecimen(ov, r); }).catch(function (e) { ov.close(); toast(errMsg(e), true); });
+}
+function renderSpecimen(ov, r) {
+  var sp = r.specimen, admin = isAdmin(), dirty = {};
+  var save = el('button', { class: 'btn primary', text: 'Save changes', disabled: true });
+  function mark(k, v) { dirty[k] = v; save.disabled = false; }
+  var sections = S.boot.schema.map(function (g, gi) {
+    var grid = el('div', { class: 'grid' });
+    g.fields.forEach(function (f) {
+      var key = f[0], type = f[2], val = sp[key] === undefined ? '' : sp[key], inp;
+      if (type === 'area') inp = el('textarea', { disabled: !admin }), inp.value = val;
+      else if (type === 'yn') inp = select(['', 'Y', 'N'], val, { disabled: !admin });
+      else if (type === 'status') inp = select(S.boot.statuses, val, { disabled: !admin });
+      else inp = el('input', { type: 'text', disabled: !admin, placeholder: type === 'date' ? 'yyyy-mm-dd' : '' }), inp.value = val;
+      inp.addEventListener('input', function () { mark(key, inp.value); });
+      grid.append(el('div', { class: type === 'area' ? 'wide' : '' }, el('label', { text: f[1] }), inp));
+    });
+    return el('details', { open: gi < 2 }, el('summary', { text: g.group }), grid);
+  });
+  var hist = el('details', { open: true }, el('summary', { text: 'Prep hours (' + r.sessions.length + ' sessions)' }),
+    r.sessions.length ? el('div', { class: 'tablewrap', style: 'margin:12px' }, el('table', {}, el('thead', {}, el('tr', {}, ['Date', 'Volunteer', 'Hours', 'Activity', 'Notes'].map(function (h) { return el('th', { text: h }); }))),
+      el('tbody', {}, r.sessions.map(function (s) { return el('tr', { style: 'cursor:default' }, el('td', { text: s.Date_Worked }), el('td', { text: s.Volunteer }), el('td', { text: s.Hours }), el('td', { text: s.Activity }), el('td', { text: s.Notes })); }))))
+      : el('p', { class: 'muted', style: 'padding:0 14px', text: 'No hours logged for this specimen yet.' }));
+  var foot = el('div', { class: 'foot' });
+  function reload(res) { if (res.slim) upsert(res.slim); renderSpecimen(ov, { specimen: res.specimen, sessions: r.sessions }); if (S.view === 'specimens') render(); if (res.warning) toast(res.warning); }
+  function guard() { if (Object.keys(dirty).length) { toast('Save or discard your edits first.', true); return false; } return true; }
+  if (admin) {
+    foot.append(save);
+    save.addEventListener('click', function () {
+      save.disabled = true;
+      call('apiSaveSpecimen', sp.Specimen_ID, dirty).then(function (res) { toast('Saved'); reload(res); }).catch(function (e) { save.disabled = false; toast(errMsg(e), true); });
+    });
+    var st = sp.Status;
+    if (st === 'In Lab') foot.append(el('button', { class: 'btn good', text: 'Discharge…', onclick: function () { if (guard()) actDischarge(sp, reload); } }));
+    if (st === 'Discharged' || (st === 'Archived' && /#/.test(sp.UWGM_Number))) foot.append(el('button', { class: 'btn good', text: 'Assign UWGM number…', onclick: function () { if (guard()) actAssign(sp, reload); } }));
+    if (st === 'In Lab' || st === 'Discharged') foot.append(el('button', { class: 'btn danger', text: 'Witnessed disposal…', onclick: function () { if (guard()) actDispose(sp, reload); } }));
+    foot.append(el('button', { class: 'btn', text: 'Copy for EMu', onclick: function () { showEmu(sp.Specimen_ID); } }));
+  }
+  foot.append(el('span', { style: 'flex:1' }), el('button', { class: 'btn', text: 'Close', onclick: ov.close }));
+  var kv = el('div', { class: 'kv' }, el('span', {}, 'Field # ', el('b', { text: sp.Field_Number || 'none' })), el('span', {}, 'Other / PL # ', el('b', { text: sp.Other_Number || 'none' })), el('span', {}, 'UWGM ', el('b', { text: sp.UWGM_Number || 'none' })), el('span', {}, 'Prep hours ', el('b', { text: sp.Total_Prep_Hours === '' ? '0' : Number(sp.Total_Prep_Hours).toFixed(1) })),
+    el('span', {}, 'Origin ', el('b', { text: sp.Origin || '' })));
+  ov.box.replaceChildren(
+    el('div', { class: 'head' }, el('div', {}, el('div', { class: 'muted', text: sp.Specimen_ID }), el('h2', { text: sp.Description || '(no description)', style: 'margin:2px 0 6px' }), statusPill(sp.Status), kv, sp.Next_Action ? el('div', { class: 'next', text: sp.Next_Action }) : null)),
+    el('div', { class: 'body' }, photoSection(sp), sections, hist, sp.Migration_Note ? el('p', { class: 'muted', text: 'Migration note: ' + sp.Migration_Note }) : null), foot);
+}
+function actDischarge(sp, reload) {
+  var inp = el('input', { type: 'text', placeholder: 'e.g. 8537 (optional)' });
+  ask({ title: 'Discharge ' + sp.Specimen_ID, body: el('div', {}, el('p', { text: 'The specimen leaves the lab for collections. If it already has a UWGM number, enter it and the specimen goes straight to the archive.' }), field('UWGM number', inp)),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Discharge', value: 'ok', primary: true, validate: function () { return inp.value.trim() && !/^(UWGM\s*[-#:]?\s*)?\d{1,6}$/i.test(inp.value.trim()) ? 'A UWGM number looks like 8537 or UWGM 8537.' : null; } }] })
+    .then(function (v) { if (v) call('apiDischarge', sp.Specimen_ID, inp.value.trim()).then(function (r) { toast(r.specimen.Status === 'Archived' ? 'Discharged and archived' : 'Discharged'); reload(r); }).catch(function (e) { toast(errMsg(e), true); }); });
+}
+function actAssign(sp, reload) {
+  var inp = el('input', { type: 'text', placeholder: 'e.g. 8537' });
+  ask({ title: 'Assign UWGM number', body: el('div', {}, el('p', { text: 'Giving a discharged specimen its UWGM number moves it to the archive.' }), field('UWGM number', inp)),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Assign and archive', value: 'ok', primary: true, validate: function () { return /^(UWGM\s*[-#:]?\s*)?\d{1,6}$/i.test(inp.value.trim()) ? null : 'A UWGM number looks like 8537 or UWGM 8537.'; } }] })
+    .then(function (v) { if (v) call('apiAssignUwgm', sp.Specimen_ID, inp.value.trim()).then(function (r) { toast('Archived'); reload(r); }).catch(function (e) { toast(errMsg(e), true); }); });
+}
+function actDispose(sp, reload) {
+  var why = el('textarea', { placeholder: 'Reason for disposal' }), dt = el('input', { type: 'text', placeholder: 'yyyy-mm-dd' }); dt.value = S.boot.today;
+  ask({ title: 'Witnessed disposal: ' + sp.Specimen_ID, body: el('div', { class: 'grid' }, el('div', { class: 'wide' }, field('Reason', why)), field('Date', dt)),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Record disposal', value: 'ok', primary: true, validate: function () { return why.value.trim() ? null : 'Please give the reason.'; } }] })
+    .then(function (v) { if (v) call('apiDispose', sp.Specimen_ID, why.value.trim(), dt.value.trim()).then(function (r) { toast('Disposal recorded'); reload(r); }).catch(function (e) { toast(errMsg(e), true); }); });
+}
+
+// ---------------------------------------------------------------- Copy for EMu
+function showEmu(id) {
+  call('apiEmu', id).then(function (r) {
+    var ov = overlay(false), msg = el('span', { style: 'color:var(--accent);font-weight:600' });
+    function doCopy(text) { copyText(text).then(function (ok) { msg.textContent = ok ? 'Copied' : 'Copy failed: select the text and press Ctrl+C'; setTimeout(function () { msg.textContent = ''; }, 2500); }); }
+    var rows = r.fields.filter(function (f) { return f.value !== ''; }).map(function (f) {
+      return el('tr', { style: 'cursor:default' }, el('td', { class: 'f', text: f.header }), el('td', { text: f.value }), el('td', {}, el('button', { class: 'btn', text: 'Copy', onclick: function () { doCopy(f.value); } })));
+    });
+    ov.box.append(
+      el('div', { class: 'head' }, el('div', {}, el('h2', { text: 'Copy for EMu: ' + id, style: 'margin:0 0 4px' }), el('div', { class: 'muted', text: r.fields.length + ' fields in the order of the old Discharged tab (columns E to BC). Empty fields are included as empty cells.' }))),
+      el('div', { class: 'body emu' }, el('div', { class: 'row', style: 'margin-bottom:12px' }, el('button', { class: 'btn primary', text: 'Copy all fields (tab-separated)', onclick: function () { doCopy(r.tsv); } }), msg),
+        el('div', { class: 'tablewrap' }, el('table', {}, el('tbody', {}, rows)))),
+      el('div', { class: 'foot' }, el('span', { style: 'flex:1' }), el('button', { class: 'btn', text: 'Close', onclick: ov.close })));
+    copyText(r.tsv).then(function (ok) { if (ok) { msg.textContent = 'Copied to clipboard'; } });
+  }).catch(function (e) { toast(errMsg(e), true); });
+}
+
+// ---------------------------------------------------------------- log hours
+function viewHours(m) {
+  var b = S.boot;
+  var person = select([''].concat(b.people), S.me || b.me || '');
+  var date = el('input', { type: 'date' }); date.value = b.today;
+  var activity = select(b.activities, b.activities.indexOf('Specimen prep') >= 0 ? 'Specimen prep' : b.activities[0]);
+  var labels = {}, dl = el('datalist', { id: 'speclist' });
+  S.specimens.filter(function (x) { return x.Status === 'In Lab'; }).concat(S.specimens.filter(function (x) { return x.Status === 'Discharged'; })).forEach(function (x) {
+    var lab = specLabel(x);
+    labels[lab] = x; dl.append(el('option', { value: lab }));
+  });
+  var spec = el('input', { type: 'text', list: 'speclist', placeholder: 'Start typing a name, field # or ID' });
+  var hours = el('input', { type: 'number', step: '0.25', min: '0.25', max: '12', placeholder: 'e.g. 2.5' });
+  var notes = el('textarea', { placeholder: 'Optional: what you did, anything the next person should know' });
+  function checks(list) { var box = el('div', { class: 'checks' }); list.forEach(function (t) { box.append(el('label', {}, el('input', { type: 'checkbox', value: t }), t)); }); return box; }
+  var mech = checks(b.mechanical), adh = checks(b.adhesives);
+  var prepOnly = el('div', {}, el('div', { style: 'margin:12px 0 4px' }, el('label', { text: 'Tools used (optional)' }), mech), el('div', { style: 'margin:12px 0' }, el('label', { text: 'Adhesives used (optional)' }), adh));
+  var pk = photoPicker('Optional: a photo of your progress or of the specimen label');
+  var specWrap = field('Specimen', spec);
+  var specHint = el('div', { class: 'muted', style: 'font-size:13px;margin-top:4px', text: 'If your specimen is not in the list, type a short description and the lab manager will match it.' });
+  var quick = el('div', { class: 'quick' });
+  specWrap.insertBefore(quick, spec);
+  specWrap.append(specHint, dl);
+  function sync() { var p = activity.value === 'Specimen prep'; specWrap.style.display = p ? '' : 'none'; prepOnly.style.display = p ? '' : 'none'; }
+  activity.addEventListener('change', sync);
+  var msg = el('div', { class: 'err' }), recent = el('div');
+  var submit = el('button', { class: 'btn primary', text: 'Log hours' });
+  function checked(box) { return [].slice.call(box.querySelectorAll('input:checked')).map(function (i) { return i.value; }); }
+  function loadRecentEntries() {
+    if (!person.value) { recent.replaceChildren(); return; }
+    call('apiRecentSessions', person.value).then(function (rows) {
+      recent.replaceChildren(el('h2', { text: 'Your recent entries', style: 'margin-top:22px' }), rows.length ? el('div', { class: 'tablewrap' }, el('table', {}, el('thead', {}, el('tr', {}, ['Date', 'Hours', 'Activity', 'Specimen'].map(function (h) { return el('th', { text: h, style: 'cursor:default' }); }))),
+        el('tbody', {}, rows.map(function (r) { return el('tr', { style: 'cursor:default' }, el('td', { text: r.Date_Worked }), el('td', { text: r.Hours }), el('td', { text: r.Activity }), el('td', { text: r.Specimen ? r.Specimen + ' (' + r.Specimen_ID + ')' : '' })); })))) : el('p', { class: 'muted', text: 'Nothing logged yet.' }));
+    }).catch(function () {});
+  }
+  function markQuick() { $$('.qchip', quick).forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-label') === spec.value.trim()); }); }
+  function loadQuick() {
+    if (!person.value) { quick.replaceChildren(); return; }
+    call('apiRecentSpecimens', person.value).then(function (list) {
+      var items = list.map(function (r) { return { r: r, x: S.specimens.find(function (s) { return s.Specimen_ID === r.Specimen_ID; }) }; }).filter(function (i) { return i.x; });
+      quick.replaceChildren.apply(quick, items.length ? items.map(function (i) {
+        var x = i.x, lab = specLabel(x), nums = [x.Field_Number, x.Other_Number].filter(Boolean).join(' / ');
+        var pic = S.thumbs[x.Specimen_ID] ? el('img', { src: S.thumbs[x.Specimen_ID], alt: '', 'data-id': x.Specimen_ID }) : el('div', { class: 'qph', 'data-id': x.Specimen_ID });
+        return el('button', { type: 'button', class: 'qchip', 'data-label': lab, onclick: function () { spec.value = lab; markQuick(); } }, pic,
+          el('div', { class: 'qt' }, x.Description, el('div', { text: (nums ? nums + ' · ' : '') + 'last worked ' + i.r.Last_Worked })));
+      }) : [el('span', { class: 'muted', text: 'Specimens you work on will appear here after your first entry.' })]);
+      markQuick();
+      var need = items.map(function (i) { return i.x.Specimen_ID; }).filter(function (id) { return S.photoCounts[id] && !S.thumbs[id]; });
+      if (need.length) call('apiThumbs', need).then(function (map) {
+        Object.keys(map).forEach(function (id) { S.thumbs[id] = map[id]; var n = $('.qchip [data-id="' + id + '"]', quick); if (n) n.replaceWith(el('img', { src: map[id], alt: '', 'data-id': id })); });
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+  spec.addEventListener('input', markQuick);
+  function loadRecent() { loadRecentEntries(); loadQuick(); }
+  person.addEventListener('change', function () { S.me = person.value; loadRecent(); });
+  function send(force) {
+    msg.textContent = '';
+    if (navigator.onLine === false && pk.files().length) { msg.textContent = 'Photos need a connection. Remove them, or try again when you are online.'; return; }
+    submit.disabled = true;
+    var typed = spec.value.trim(), hit = labels[typed];
+    call('apiLogHours', { volunteer: person.value, date: date.value, activity: activity.value, hours: hours.value, specimenId: hit ? hit.Specimen_ID : '', specimenLabel: hit ? typed : '',
+      specimenText: !hit && activity.value === 'Specimen prep' ? typed : '', mechanical: checked(mech), adhesives: checked(adh), notes: notes.value, force: !!force })
+    .then(function (r) {
+      submit.disabled = false;
+      if (r.duplicate) { ask({ title: 'Possible duplicate', body: el('p', { text: r.message }), buttons: [{ label: 'Cancel', value: null }, { label: 'Log it again', value: 'ok', primary: true }] }).then(function (v) { if (v) send(true); }); return; }
+      var logged = r.queued ? 'Saved on this phone. It will be sent when you are back online' : 'Logged ' + hours.value + ' h' + (r.specimenTotal ? ' (this specimen now has ' + Number(r.specimenTotal).toFixed(1) + ' h)' : '');
+      var files = pk.files(), sidNow = hit ? hit.Specimen_ID : '';
+      toast(logged);
+      hours.value = ''; notes.value = ''; spec.value = ''; [].slice.call(document.querySelectorAll('.checks input')).forEach(function (i) { i.checked = false; });
+      if (files.length) {
+        submit.disabled = true;
+        uploadPhotos(files, { specimenId: sidNow, sessionId: r.sessionId, stage: 'Prep' }).then(function (up) { submit.disabled = false; pk.clear(); toast(logged + ' · ' + photoSummary(up), up.failed.length > 0); loadRecent(); });
+      } else loadRecent();
+    }).catch(function (e) { submit.disabled = false; msg.textContent = errMsg(e); });
+  }
+  submit.addEventListener('click', function () { send(false); });
+  m.append(el('h2', { text: 'Log hours' }), el('div', { class: 'card' },
+    el('div', { class: 'grid' }, field('Your name', person), field('Date worked', date), field('What did you work on?', activity), field('Hours', hours)),
+    el('div', { style: 'margin-top:12px' }, specWrap), prepOnly, el('div', { style: 'margin-top:8px' }, field('Notes', notes)), el('div', { style: 'margin-top:10px' }, el('label', { text: 'Photos (optional)' }), pk.node),
+    el('div', { class: 'row', style: 'margin-top:14px' }, submit), msg), recent);
+  sync(); loadRecent();
+}
+
+// ---------------------------------------------------------------- admit
+function viewAdmit(m) {
+  var defs = [['Description', 'Description *', 'area'], ['Skeletal_Elements', 'Skeletal elements', 'text'], ['Field_Number', 'Field #', 'text'], ['Other_Number', 'Other #', 'text'], ['Old_Number', 'Old # (museum)', 'text'],
+    ['Site_Name', 'Site name', 'text'], ['Collector', 'Collector', 'text'], ['Date_Collected', 'Date collected', 'date'], ['Count', 'Count', 'text'], ['Needs_Prep', 'Needs prep', 'yn'], ['Notes', 'Notes', 'area']];
+  var inputs = {}, grid = el('div', { class: 'grid' });
+  defs.forEach(function (d) {
+    var i = d[2] === 'area' ? el('textarea') : d[2] === 'yn' ? select(['Y', 'N'], 'Y') : el('input', { type: 'text', placeholder: d[2] === 'date' ? 'yyyy-mm-dd' : '' });
+    inputs[d[0]] = i; grid.append(el('div', { class: d[2] === 'area' ? 'wide' : '' }, field(d[1], i)));
+  });
+  var pk = photoPicker('Photograph the specimen and any number or label on it, so it can be matched if the number ever comes off.');
+  var msg = el('div', { class: 'err' }), btn = el('button', { class: 'btn primary', text: 'Admit specimen' });
+  btn.addEventListener('click', function () {
+    var f = {}; Object.keys(inputs).forEach(function (k) { f[k] = inputs[k].value; });
+    if (!f.Description.trim()) { msg.textContent = 'Please describe the specimen.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    var files = pk.files();
+    call('apiAdmit', f).then(function (r) {
+      upsert(r.slim); toast('Admitted as ' + r.specimen.Specimen_ID);
+      Object.keys(inputs).forEach(function (k) { if (k !== 'Needs_Prep') inputs[k].value = ''; });
+      return (files.length ? uploadPhotos(files, { specimenId: r.specimen.Specimen_ID, stage: 'Admission' }) : Promise.resolve(null)).then(function (up) {
+        btn.disabled = false; pk.clear();
+        toast('Admitted as ' + r.specimen.Specimen_ID + (up ? ' · ' + photoSummary(up) : ''), !!(up && up.failed.length));
+        var ov = overlay(false); renderSpecimen(ov, { specimen: r.specimen, sessions: [] });
+      });
+    }).catch(function (e) { btn.disabled = false; msg.textContent = errMsg(e); });
+  });
+  m.append(el('h2', { text: 'Admit a specimen' }), el('div', { class: 'card' }, grid, el('div', { style: 'margin-top:12px' }, el('label', { text: 'Photos (optional)' }), pk.node), el('p', { class: 'muted', text: 'The rest of the fields (locality, taxonomy, dimensions and so on) can be filled in on the specimen page after admission.' }), el('div', { class: 'row' }, btn), msg));
+}
+// ---------------------------------------------------------------- people (admin)
+function syncPeopleNames() {
+  if (!S.people) return;
+  S.boot.people = S.people.filter(function (p) { return p.Status !== 'Former'; }).map(function (p) { return p.Full_Name; }).sort();
+}
+function viewPeople(m) {
+  S.pq = '';
+  m.append(el('h2', { text: 'People' }), el('p', { class: 'muted', id: 'peopleload', text: 'Loading…' }));
+  call('apiPeople').then(function (rows) { S.people = rows; if (!S.pfilter) S.pfilter = 'Active'; syncPeopleNames(); if (S.view === 'people') drawPeople(m); })
+    .catch(function (e) { m.replaceChildren(el('div', { class: 'card' }, el('p', { class: 'err', text: errMsg(e) }))); });
+}
+function drawPeople(m) {
+  var P = S.people, filters = ['Active', 'Inactive', 'Former', 'Unlisted', 'All'];
+  function inF(p, f) { return f === 'All' || (f === 'Inactive' ? p.Inactive : p.Status === f); }
+  var chips = el('div', { class: 'chips' });
+  filters.forEach(function (f) {
+    var label = f === 'Inactive' ? 'No hours in 90 days' : f;
+    chips.append(el('button', { class: 'chip' + (S.pfilter === f ? ' on' : ''), onclick: function () { S.pfilter = f; drawPeople(m); } }, label, el('b', { text: P.filter(function (p) { return inF(p, f); }).length })));
+  });
+  var search = el('input', { type: 'search', placeholder: 'Search people…', value: S.pq, style: 'max-width:300px' });
+  var holder = el('div');
+  var timer; search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.pq = search.value; drawRows(); }, 150); });
+  function drawRows() {
+    var toks = S.pq.toLowerCase().split(/\s+/).filter(Boolean);
+    var rows = P.filter(function (p) { return (toks.length || inF(p, S.pfilter)) && toks.every(function (t) { return (p.Full_Name + ' ' + p.Major + ' ' + p.Email).toLowerCase().indexOf(t) >= 0; }); })
+      .sort(function (a, b) { return a.Full_Name.split(' ').pop().localeCompare(b.Full_Name.split(' ').pop()) || a.Full_Name.localeCompare(b.Full_Name); });
+    var head = el('tr', {}, ['Name', 'Status', 'Affiliation', 'Year', 'Major', 'Last session', 'Hours (90 d)', 'Total hours', 'App access'].map(function (h) { return el('th', { text: h, style: 'cursor:default' }); }));
+    var body = el('tbody', {}, rows.map(function (p) {
+      return el('tr', { onclick: function () { openPerson(p.Full_Name); } },
+        el('td', {}, p.Full_Name, p.Paid_Student === 'Y' ? el('span', { class: 'tag paid', text: 'Paid' }) : null, p.Inactive ? el('span', { class: 'tag', text: 'inactive' }) : null),
+        el('td', {}, el('span', { class: 'pill s-' + p.Status, text: p.Status })), el('td', { text: p.Affiliation }), el('td', { text: p.Class_Standing }), el('td', { text: p.Major }),
+        el('td', { text: p.Last_Session }), el('td', { text: p.Hours90 || '' }), el('td', { text: p.Hours || '' }), el('td', { text: p.Role === 'None' ? '' : p.Role }));
+    }));
+    holder.replaceChildren(el('div', { class: 'tablewrap' }, el('table', {}, el('thead', {}, head), body), rows.length ? null : el('p', { class: 'muted', style: 'padding:14px', text: 'No one matches.' })),
+      el('p', { class: 'muted', text: rows.length + ' people' + (toks.length ? ' (searching everyone, whatever the status filter)' : '') }));
+  }
+  m.replaceChildren(el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:12px' }, el('h2', { text: 'People', style: 'margin:0' }),
+    el('div', { class: 'row' }, search, el('button', { class: 'btn primary', text: 'Add person', onclick: function () { addPerson(m); } }))), chips, holder);
+  drawRows();
+}
+function upsertPerson(p, oldName) {
+  var i = S.people.findIndex(function (x) { return x.Full_Name === (oldName || p.Full_Name); });
+  if (i >= 0) S.people[i] = p; else S.people.push(p);
+  syncPeopleNames();
+  if (S.view === 'people') drawPeople($('#main'));
+}
+function openPerson(name) {
+  var ov = overlay(false);
+  ov.box.append(el('div', { class: 'body', text: 'Loading…' }));
+  call('apiGetPerson', name).then(function (r) { renderPerson(ov, r); }).catch(function (e) { ov.close(); toast(errMsg(e), true); });
+}
+function renderPerson(ov, r) {
+  var p = r.person, orig = p.Full_Name, dirty = {};
+  var save = el('button', { class: 'btn primary', text: 'Save changes', disabled: true });
+  function mark(k, v) { dirty[k] = v; save.disabled = false; }
+  function inp(key, label, type, opts) {
+    var i = type === 'select' ? select(opts, p[key]) : el('input', { type: 'text', placeholder: type === 'date' ? 'yyyy-mm-dd' : '' });
+    if (type !== 'select') i.value = p[key] || '';
+    i.addEventListener('input', function () { mark(key, i.value); }); i.addEventListener('change', function () { mark(key, i.value); });
+    return field(label, i);
+  }
+  var paid = el('input', { type: 'checkbox', style: 'width:auto', checked: p.Paid_Student === 'Y' });
+  paid.addEventListener('change', function () { mark('Paid_Student', paid.checked ? 'Y' : ''); });
+  var grid = el('div', { class: 'grid' }, inp('Full_Name', 'Full name', 'text'), inp('Status', 'Status', 'select', ['Active', 'Former', 'Unlisted']),
+    inp('Affiliation', 'Affiliation', 'select', [''].concat(['Undergraduate Student', 'Graduate Student', 'Employee', 'Community Volunteer'])),
+    inp('Class_Standing', 'Year / class standing', 'text'), inp('Major', 'Major', 'text'), inp('Email', 'Email (links their login to their name)', 'text'),
+    inp('Date_Started', 'Date started', 'date'), inp('Date_Finished', 'Date finished', 'date'), inp('Role', 'App access', 'select', ['None', 'Student', 'Admin']));
+  var paidBox = el('div', { class: 'note' }, el('label', { style: 'display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0' }, paid, 'Paid student (hours are paid through Workday)'),
+    el('div', { class: 'muted', style: 'margin-top:4px;font-size:13px', text: 'Their new hours are flagged Paid automatically and left out of the volunteer totals. Students never see this setting or the flag.' }));
+  var sess = el('div', { class: 'tablewrap', style: 'margin-top:8px' }, el('table', {}, el('thead', {}, el('tr', {}, ['Date', 'Hours', 'Activity', 'Specimen', 'Paid'].map(function (h) { return el('th', { text: h, style: 'cursor:default' }); }))),
+    el('tbody', {}, r.sessions.map(function (s) {
+      var b = el('button', { class: 'btn', text: s.Paid === 'Y' ? 'Paid' : 'Volunteer', style: 'padding:3px 10px;font-size:13px' });
+      b.addEventListener('click', function () { var to = s.Paid !== 'Y'; b.disabled = true; call('apiSetSessionPaid', s.Session_ID, to).then(function () { s.Paid = to ? 'Y' : ''; b.textContent = to ? 'Paid' : 'Volunteer'; b.disabled = false; }).catch(function (e) { b.disabled = false; toast(errMsg(e), true); }); });
+      return el('tr', { style: 'cursor:default' }, el('td', { text: s.Date_Worked }), el('td', { text: s.Hours }), el('td', { text: s.Activity }), el('td', { text: s.Specimen_ID }), el('td', {}, b));
+    }))));
+  var months = r.byMonth.length ? el('div', { class: 'row', style: 'gap:6px' }, r.byMonth.map(function (x) { return el('span', { class: 'pill', style: 'background:#eef2f7;color:#344054', text: x.Month + ': ' + x.Hours + ' h' }); })) : el('span', { class: 'muted', text: 'No hours yet.' });
+  var foot = el('div', { class: 'foot' }, save);
+  save.addEventListener('click', function () {
+    save.disabled = true;
+    call('apiSavePerson', orig, dirty).then(function (res) { toast(res.renamedSessions ? 'Saved; ' + res.renamedSessions + ' hour entries renamed' : 'Saved'); upsertPerson(res.person, orig); call('apiGetPerson', res.person.Full_Name).then(function (rr) { renderPerson(ov, rr); }); })
+      .catch(function (e) { save.disabled = false; toast(errMsg(e), true); });
+  });
+  function guard() { if (Object.keys(dirty).length) { toast('Save or discard your edits first.', true); return false; } return true; }
+  if (p.Status === 'Active') foot.append(el('button', { class: 'btn', text: 'Mark as former', onclick: function () { if (!guard()) return;
+    call('apiSavePerson', orig, { Status: 'Former', Date_Finished: p.Date_Finished || p.Last_Session || S.boot.today }).then(function (res) { toast('Marked as former'); upsertPerson(res.person, orig); call('apiGetPerson', orig).then(function (rr) { renderPerson(ov, rr); }); }).catch(function (e) { toast(errMsg(e), true); }); } }));
+  if (p.Status === 'Unlisted') foot.append(el('button', { class: 'btn good', text: 'Mark as active', onclick: function () { if (!guard()) return;
+    call('apiSavePerson', orig, { Status: 'Active' }).then(function (res) { toast('Marked as active'); upsertPerson(res.person, orig); call('apiGetPerson', orig).then(function (rr) { renderPerson(ov, rr); }); }).catch(function (e) { toast(errMsg(e), true); }); } }));
+  foot.append(el('button', { class: 'btn', text: 'Mark hours paid…', onclick: function () { if (guard()) markRange(p, ov); } }),
+    el('button', { class: 'btn', text: 'Merge into…', onclick: function () { if (guard()) mergePerson(p, ov); } }), el('span', { style: 'flex:1' }), el('button', { class: 'btn', text: 'Close', onclick: ov.close }));
+  ov.box.replaceChildren(
+    el('div', { class: 'head' }, el('div', {}, el('h2', { text: p.Full_Name, style: 'margin:0 0 6px' }), el('span', { class: 'pill s-' + p.Status, text: p.Status }),
+      el('div', { class: 'kv' }, el('span', {}, 'Sessions ', el('b', { text: p.Sessions })), el('span', {}, 'Total hours ', el('b', { text: p.Hours })), el('span', {}, 'Last 90 days ', el('b', { text: p.Hours90 })), el('span', {}, 'Last session ', el('b', { text: p.Last_Session || 'none' }))))),
+    el('div', { class: 'body' }, grid, paidBox, el('h2', { text: 'Hours by month', style: 'font-size:16px;margin:16px 0 8px' }), months, el('h2', { text: 'Recent sessions', style: 'font-size:16px;margin:16px 0 0' }), r.sessions.length ? sess : el('p', { class: 'muted', text: 'No sessions yet.' })), foot);
+}
+function markRange(p, ov) {
+  var from = el('input', { type: 'text', placeholder: 'yyyy-mm-dd' }), to = el('input', { type: 'text', placeholder: 'yyyy-mm-dd' }), how = select(['Paid', 'Volunteer'], 'Paid');
+  to.value = S.boot.today;
+  ask({ title: 'Mark hours for ' + p.Full_Name, body: el('div', { class: 'grid' }, field('From', from), field('To', to), field('Mark as', how), el('p', { class: 'muted wide', text: 'Applies to every hour entry by this person between the two dates, including old ones.' })),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Apply', value: 'ok', primary: true, validate: function () { return /^\d{4}-\d{2}-\d{2}$/.test(from.value.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(to.value.trim()) ? null : 'Enter both dates as yyyy-mm-dd.'; } }] })
+    .then(function (v) { if (v) call('apiSetPaidRange', p.Full_Name, from.value.trim(), to.value.trim(), how.value === 'Paid').then(function (r) { toast(r.changed + ' hour entr' + (r.changed === 1 ? 'y' : 'ies') + ' updated'); call('apiGetPerson', p.Full_Name).then(function (rr) { renderPerson(ov, rr); }); }).catch(function (e) { toast(errMsg(e), true); }); });
+}
+function mergePerson(p, ov) {
+  var target = select([''].concat(S.people.filter(function (x) { return x.Full_Name !== p.Full_Name; }).map(function (x) { return x.Full_Name; }).sort()), '');
+  ask({ title: 'Merge ' + p.Full_Name, body: el('div', {}, el('p', { text: 'Use this when the same person appears twice. All of ' + p.Full_Name + "'s hours move to the person you choose, and this entry is removed." }), field('Merge into', target)),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Merge', value: 'ok', primary: true, validate: function () { return target.value ? null : 'Choose who to merge into.'; } }] })
+    .then(function (v) { if (v) call('apiMergePerson', p.Full_Name, target.value).then(function (r) { toast('Merged; ' + r.moved + ' hour entries moved'); S.people = S.people.filter(function (x) { return x.Full_Name !== p.Full_Name; }); syncPeopleNames(); ov.close(); viewPeopleRefresh(); }).catch(function (e) { toast(errMsg(e), true); }); });
+}
+function viewPeopleRefresh() { if (S.view === 'people') { var m = $('#main'); m.replaceChildren(); viewPeople(m); } }
+function addPerson(m) {
+  var f = { Full_Name: el('input', { type: 'text' }), Affiliation: select([''].concat(['Undergraduate Student', 'Graduate Student', 'Employee', 'Community Volunteer']), ''), Class_Standing: el('input', { type: 'text' }),
+    Major: el('input', { type: 'text' }), Email: el('input', { type: 'text' }), Role: select(['None', 'Student', 'Admin'], 'None') };
+  f.Email.addEventListener('input', function () { if (f.Role.value === 'None' && /@/.test(f.Email.value)) f.Role.value = 'Student'; });
+  function collect() { var o = {}; Object.keys(f).forEach(function (k) { o[k] = f[k].value; }); return o; }
+  function submit(force) {
+    var o = collect();
+    return call('apiAddPerson', o, force).then(function (r) {
+      if (r.ok === false) {
+        return ask({ title: 'Is this someone already on the list?', body: el('div', {}, el('p', { text: 'These names look similar to "' + o.Full_Name + '":' }), el('ul', {}, r.similar.map(function (n) { return el('li', { text: n }); }))),
+          buttons: [{ label: 'Cancel', value: null }, { label: 'Add as a new person', value: 'ok', primary: true }] }).then(function (v) { return v ? submit(true) : null; });
+      }
+      toast('Added ' + r.person.Full_Name); upsertPerson(r.person); return r;
+    });
+  }
+  var msgNode = el('div', { class: 'err' });
+  var ov = overlay(true), foot = el('div', { class: 'foot' });
+  foot.append(el('button', { class: 'btn', text: 'Cancel', onclick: ov.close }), el('button', { class: 'btn primary', text: 'Add person', onclick: function (e) {
+    var b = e.target; if (!f.Full_Name.value.trim()) { msgNode.textContent = 'A name is required.'; return; } b.disabled = true; msgNode.textContent = '';
+    submit(false).then(function (r) { b.disabled = false; if (r) ov.close(); }).catch(function (er) { b.disabled = false; msgNode.textContent = errMsg(er); }); } }));
+  ov.box.append(el('div', { class: 'head' }, el('h2', { text: 'Add a person', style: 'margin:0' })), el('div', { class: 'body' }, el('div', { class: 'grid' }, field('Full name *', f.Full_Name), field('Affiliation', f.Affiliation), field('Year / class standing', f.Class_Standing),
+    field('Major', f.Major), field('Email', f.Email), field('App access', f.Role)), el('p', { class: 'muted', text: 'App access needs an email address. Students can log hours and view specimens; admins can do everything.' }), msgNode), foot);
+}
+
+if (!window.__deferStart) start();
+</script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function () {}); });</script>
+</body>
+</html>
