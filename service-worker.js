@@ -1,7 +1,7 @@
 /* Prep Lab service worker: keeps the app itself available offline.
  * Data is never cached here: the app talks to the Apps Script endpoint directly and keeps its own offline queue.
  * Bump CACHE when you upload new files so phones pick them up. */
-const CACHE = 'preplab-v1';
+const CACHE = 'preplab-v2';
 const SHELL = ['./', 'index.html', 'shim.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -41,9 +41,23 @@
     gate.innerHTML = '<div style="max-width:360px"><div style="font-size:28px;font-weight:700;margin-bottom:8px">Prep Lab</div>' +
       '<p id="signin-text" style="margin:0 0 20px;color:#cfd8ea">Sign in with your Google account to continue.</p>' +
       '<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>' +
-      '<p id="signin-msg" style="margin:16px 0 0;color:#ffd7d3;font-size:14px"></p></div>';
+      '<p id="signin-status" style="margin:16px 0 0;color:#cfd8ea;font-size:14px"></p>' +
+      '<p id="signin-msg" style="margin:12px 0 0;color:#ffd7d3;font-size:14px;word-break:break-word"></p>' +
+      '<div id="signin-actions" style="margin-top:14px;display:none;gap:10px;justify-content:center">' +
+      '<button id="signin-retry" style="padding:8px 16px;border-radius:8px;border:0;font-size:14px;cursor:pointer">Try again</button>' +
+      '<button id="signin-out" style="padding:8px 16px;border-radius:8px;border:1px solid #ffffff66;background:transparent;color:#fff;font-size:14px;cursor:pointer">Sign out</button></div></div>';
     document.body.appendChild(gate);
     gateMsg = gate.querySelector('#signin-msg');
+    gate.querySelector('#signin-retry').addEventListener('click', function () { location.reload(); });
+    gate.querySelector('#signin-out').addEventListener('click', function () { signOut(); });
+  }
+  function gateStatus(t) { buildGate(); gate.querySelector('#signin-status').textContent = t || ''; }
+  // show a problem on screen (never a blank page); the buttons let the person retry or start over
+  function showProblem(text) {
+    showGate();
+    gateStatus('');
+    gateError(text);
+    gate.querySelector('#signin-actions').style.display = 'flex';
   }
   function showGate(text) {
     buildGate();
@@ -58,12 +72,14 @@
   function onCredential(resp) {
     try {
       setToken(resp.credential);
-      hideGate(); gateError('');
+      gateError('');
       var ws = state.waiters; state.waiters = [];
       ws.forEach(function (w) { w.resolve(state.token); });
+      if (state.loaded) { hideGate(); flushQueue(); return; }      // renewing a sign-in while the app is open
+      gateStatus('Signed in as ' + state.email + '. Loading your data…');
       beginApp();
       flushQueue();
-    } catch (e) { gateError('That sign-in could not be read. Please try again.'); }
+    } catch (e) { showProblem('That sign-in could not be read (' + (e && e.message ? e.message : e) + '). Please try again.'); }
   }
   function whenGisReady(cb) {
     var tries = 0;
@@ -155,19 +171,21 @@
     var online = navigator.onLine !== false;
     if (fn === 'apiBootstrap' && !online) {
       var cached = loadJson(K.boot, null);
-      if (cached) { window.__offline = true; renderNet(); return Promise.resolve(cached); }
+      if (cached) { window.__offline = true; state.loaded = true; hideGate(); renderNet(); return Promise.resolve(cached); }
     }
     if (fn === 'apiLogHours' && !online) { enqueue(fn, args); return Promise.resolve({ ok: true, queued: true, sessionId: '', specimenTotal: null }); }
     return post(fn, args).then(function (result) {
-      if (fn === 'apiBootstrap') { store(K.boot, result); window.__offline = false; renderNet(); }
+      if (fn === 'apiBootstrap') { store(K.boot, result); window.__offline = false; state.loaded = true; hideGate(); renderNet(); }
       if (queue().length) flushQueue();
       return result;
     }, function (e) {
       if (isNetworkError(e)) {
         if (fn === 'apiLogHours') { enqueue(fn, args); return { ok: true, queued: true, sessionId: '', specimenTotal: null }; }
-        if (fn === 'apiBootstrap') { var c = loadJson(K.boot, null); if (c) { window.__offline = true; renderNet(); return c; } }
+        if (fn === 'apiBootstrap') { var c = loadJson(K.boot, null); if (c) { window.__offline = true; state.loaded = true; hideGate(); renderNet(); return c; } }
+        if (fn === 'apiBootstrap') showProblem('No connection. Check your internet and try again.');
         throw new Error('You are offline. This needs a connection.');
       }
+      if (fn === 'apiBootstrap') showProblem(e.message || 'The app could not load.');
       throw e;
     });
   };
@@ -205,6 +223,20 @@
     }));
     window.ask({ title: 'Entries waiting to send', body: list, buttons: [{ label: 'Close', value: null }] });
   }
+
+  // ---------------------------------------------------------------- never a silent blank screen
+  function reportError(msg) {
+    var bar = document.getElementById('diagbar');
+    if (!bar && document.body) {
+      bar = document.createElement('div'); bar.id = 'diagbar';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:200;background:#b42318;color:#fff;font:13px/1.4 Arial,sans-serif;padding:10px 14px;word-break:break-word;max-height:40vh;overflow:auto';
+      bar.addEventListener('click', function () { bar.remove(); });
+      document.body.appendChild(bar);
+    }
+    if (bar) bar.textContent = 'Something went wrong: ' + msg + '  (tap to dismiss)';
+  }
+  window.addEventListener('error', function (e) { reportError((e && e.message) || 'unknown error'); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; reportError((r && r.message) || String(r || 'unknown error')); });
 
   // ---------------------------------------------------------------- start
   function beginApp() {
